@@ -371,17 +371,35 @@
         <div class="overflow-x-auto overflow-y-auto max-h-[460px]">
           <table class="w-full text-xs sm:text-sm text-right">
             <thead class="bg-brand-green text-white text-xs sticky top-0 z-10">
-              <tr>
-                <th class="px-3 sm:px-4 py-3 font-bold">#</th>
-                <th class="px-3 sm:px-4 py-3 font-bold">الإدارة</th>
-                <th class="px-3 sm:px-4 py-3 font-bold">العملية</th>
-                <th class="px-3 sm:px-4 py-3 font-bold">المتوقع</th>
-                <th class="px-3 sm:px-4 py-3 font-bold">إجمالي الفعلي</th>
-                <th class="px-3 sm:px-4 py-3 font-bold">نسبة الإنجاز %</th>
-                <th class="px-3 sm:px-4 py-3 font-bold">المتبقي</th>
-                <th class="px-3 sm:px-4 py-3 font-bold">نسبة المتبقي %</th>
+              <tr id="dashTableHeadRow">
+                <th scope="col" data-sort="index" aria-sort="ascending"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap"># <span
+                    class="sort-arrow text-[10px] opacity-90">▲</span></th>
+                <th scope="col" data-sort="dept" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">الإدارة
+                  <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
+                <th scope="col" data-sort="opName" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">العملية
+                  <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
+                <th scope="col" data-sort="target" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">المتوقع
+                  <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
+                <th scope="col" data-sort="achieved" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">إجمالي
+                  الفعلي <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
+                <th scope="col" data-sort="pctDone" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">نسبة
+                  الإنجاز % <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
+                <th scope="col" data-sort="remaining" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">المتبقي
+                  <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
+                <th scope="col" data-sort="pctRem" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">نسبة
+                  المتبقي % <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
                 <th class="px-3 sm:px-4 py-3 font-bold min-w-[150px]">التواريخ (مخطط / فعلي)</th>
-                <th class="px-3 sm:px-4 py-3 font-bold text-center">الحالة</th>
+                <th scope="col" data-sort="statusRank" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold text-center cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">الحالة
+                  <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
               </tr>
             </thead>
             <tbody id="dashTableBody" class="divide-y divide-emerald-50"></tbody>
@@ -398,16 +416,32 @@
         <div class="overflow-x-auto overflow-y-auto max-h-[460px]">
           <table class="w-full text-xs sm:text-sm text-right">
             <thead class="bg-brand-green text-white text-xs sticky top-0 z-10">
-              <tr>
-                <th class="px-3 sm:px-4 py-3 font-bold">#</th>
-                <th class="px-3 sm:px-4 py-3 font-bold">القطاع</th>
+              <tr id="sectorTableHeadRow">
+                <th scope="col" data-sort="index" aria-sort="ascending"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap"># <span
+                    class="sort-arrow text-[10px] opacity-90">▲</span></th>
+                <th scope="col" data-sort="sec" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">القطاع
+                  <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
                 <th class="px-3 sm:px-4 py-3 font-bold">العمليات المسجّلة (فعلي / متوقع)</th>
-                <th class="px-3 sm:px-4 py-3 font-bold">المتوقع</th>
-                <th class="px-3 sm:px-4 py-3 font-bold">إجمالي الفعلي</th>
-                <th class="px-3 sm:px-4 py-3 font-bold">نسبة الإنجاز %</th>
-                <th class="px-3 sm:px-4 py-3 font-bold">المتبقي</th>
-                <th class="px-3 sm:px-4 py-3 font-bold">نسبة المتبقي %</th>
-                <th class="px-3 sm:px-4 py-3 font-bold text-center">الحالة</th>
+                <th scope="col" data-sort="exp" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">المتوقع
+                  <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
+                <th scope="col" data-sort="act" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">إجمالي
+                  الفعلي <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
+                <th scope="col" data-sort="pd" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">نسبة
+                  الإنجاز % <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
+                <th scope="col" data-sort="rem" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">المتبقي
+                  <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
+                <th scope="col" data-sort="pr" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">نسبة
+                  المتبقي % <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
+                <th scope="col" data-sort="statusRank" aria-sort="none"
+                  class="px-3 sm:px-4 py-3 font-bold text-center cursor-pointer select-none hover:bg-white/10 whitespace-nowrap">الحالة
+                  <span class="sort-arrow text-[10px] opacity-40">↕</span></th>
               </tr>
             </thead>
             <tbody id="sectorSummaryBody" class="divide-y divide-emerald-50"></tbody>
@@ -2205,6 +2239,79 @@
       return '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-gray-100 text-gray-600">لم يبدأ</span>';
     }
 
+    let sectorTableSort = { key: 'index', dir: 'asc' };
+    let sectorTableRows = [];
+
+    function renderSectorSummaryRows() {
+      const body = document.getElementById('sectorSummaryBody');
+      if (!body) return;
+      const { key, dir } = sectorTableSort;
+      const mul = dir === 'desc' ? -1 : 1;
+      const rows = sectorTableRows.slice().sort((a, b) => {
+        if (key === 'index') return a.index - b.index;
+        const va = a[key], vb = b[key];
+        if (typeof va === 'number' && typeof vb === 'number') {
+          return (va - vb) * mul || (a.index - b.index);
+        }
+        return String(va).localeCompare(String(vb), 'ar', { numeric: true }) * mul || (a.index - b.index);
+      });
+
+      if (!rows.length) {
+        body.innerHTML = '<tr><td colspan="9" class="px-4 py-8 text-center text-gray-500 font-bold">لا توجد قطاعات لعرضها بحسب الفلاتر الحالية</td></tr>';
+      } else {
+        let tExp = 0, tAct = 0;
+        const rowsHtml = rows.map((r, i) => {
+          tExp += r.exp; tAct += r.act;
+          return `<tr class="${i % 2 ? 'bg-brand-mint/35' : 'bg-white'} hover:bg-brand-mint/50 transition">
+            <td class="px-3 sm:px-4 py-3 font-bold text-gray-500">${i + 1}</td>
+            <td class="px-3 sm:px-4 py-3 font-extrabold text-brand-dark whitespace-nowrap">قطاع ${r.sec}</td>
+            <td class="px-3 sm:px-4 py-3 min-w-[220px]">${r.chipsHtml}</td>
+            <td class="px-3 sm:px-4 py-3 font-bold text-gray-800">${fmtN(r.exp)}</td>
+            <td class="px-3 sm:px-4 py-3 font-bold text-[#14532D]">${fmtN(r.act)}</td>
+            <td class="px-3 sm:px-4 py-3">${doneBar(r.pd)}</td>
+            <td class="px-3 sm:px-4 py-3 font-semibold text-red-600">${fmtN(r.rem)}</td>
+            <td class="px-3 sm:px-4 py-3">${remBar(r.pr)}</td>
+            <td class="px-3 sm:px-4 py-3 text-center">${statusBadge(r.exp, r.act)}</td>
+          </tr>`;
+        }).join('');
+        const tRem = Math.max(0, tExp - tAct);
+        const tPd = tExp > 0 ? (tAct / tExp) * 100 : 0;
+        const tPr = tExp > 0 ? (tRem / tExp) * 100 : 0;
+        body.innerHTML = rowsHtml + `<tr class="bg-brand-mint font-extrabold">
+          <td class="px-3 sm:px-4 py-3" colspan="3">الإجمالي</td>
+          <td class="px-3 sm:px-4 py-3">${fmtN(tExp)}</td>
+          <td class="px-3 sm:px-4 py-3 text-[#14532D]">${fmtN(tAct)}</td>
+          <td class="px-3 sm:px-4 py-3">${doneBar(tPd)}</td>
+          <td class="px-3 sm:px-4 py-3 text-red-600">${fmtN(tRem)}</td>
+          <td class="px-3 sm:px-4 py-3">${remBar(tPr)}</td>
+          <td class="px-3 sm:px-4 py-3"></td>
+        </tr>`;
+      }
+
+      document.querySelectorAll('#sectorTableHeadRow th[data-sort]').forEach(th => {
+        const active = th.getAttribute('data-sort') === key;
+        th.setAttribute('aria-sort', active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none');
+        const arrow = th.querySelector('.sort-arrow');
+        if (arrow) {
+          arrow.textContent = active ? (dir === 'asc' ? '▲' : '▼') : '↕';
+          arrow.classList.toggle('opacity-90', active);
+          arrow.classList.toggle('opacity-40', !active);
+        }
+      });
+    }
+
+    document.getElementById('sectorTableHeadRow')?.addEventListener('click', (e) => {
+      const th = e.target.closest('th[data-sort]');
+      if (!th) return;
+      const key = th.getAttribute('data-sort');
+      if (sectorTableSort.key === key) {
+        sectorTableSort.dir = sectorTableSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        sectorTableSort = { key, dir: 'asc' };
+      }
+      renderSectorSummaryRows();
+    });
+
     function renderSectorSummary(filteredOps, filteredSectors, weekId) {
       const body = document.getElementById('sectorSummaryBody');
       if (!body) return;
@@ -2219,49 +2326,91 @@
       if (sub) {
         const opObj = opId !== 'ALL' ? state.ops.find(o => o.id === opId) : null;
         sub.textContent = rows.length
-          ? (opObj ? `القطاعات التي سُجّلت فيها عملية «${opObj.name}» — ${rows.length} قطاع` : `${rows.length} قطاع — النسبة = المنجز ÷ إجمالي مستهدف القطاع من العمليات المسجّلة له`)
+          ? (opObj ? `القطاعات التي سُجّلت فيها عملية «${opObj.name}» — ${rows.length} قطاع — اضغط على عنوان العمود للترتيب` : `${rows.length} قطاع — النسبة = المنجز ÷ إجمالي مستهدف القطاع — اضغط على عنوان العمود للترتيب`)
           : 'لا توجد قطاعات مسجّلة لهذه العملية/الفلتر';
       }
-      if (!rows.length) {
-        body.innerHTML = '<tr><td colspan="9" class="px-4 py-8 text-center text-gray-500 font-bold">لا توجد قطاعات لعرضها بحسب الفلاتر الحالية</td></tr>';
-        return;
-      }
-      let tExp = 0, tAct = 0;
-      body.innerHTML = rows.map((r, i) => {
+      sectorTableRows = rows.map((r, index) => {
         const rem = Math.max(0, r.exp - r.act);
         const pd = r.exp > 0 ? (r.act / r.exp) * 100 : 0;
         const pr = r.exp > 0 ? (rem / r.exp) * 100 : 0;
-        tExp += r.exp; tAct += r.act;
-        const chips = r.items.map(it => {
+        const statusRank = (r.exp > 0 && r.act >= r.exp) ? 4 : (r.exp === 0 && r.act > 0 ? 3 : (r.act > 0 ? 2 : 1));
+        const chipsHtml = r.items.map(it => {
           const isCyc = Array.isArray(state.cycleEnabledOps) && state.cycleEnabledOps.includes(it.op.id);
           return `<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 ml-1 mb-1">${it.op.name}${isCyc ? ' (' + cycleLabel(it.cycle) + ')' : ''}: ${fmtN(it.actual)}/${it.target > 0 ? fmtN(it.target) : 'بدون خطة'}</span>`;
         }).join('');
-        return `<tr class="${i % 2 ? 'bg-brand-mint/35' : 'bg-white'} hover:bg-brand-mint/50 transition">
-          <td class="px-3 sm:px-4 py-3 font-bold text-gray-500">${i + 1}</td>
-          <td class="px-3 sm:px-4 py-3 font-extrabold text-brand-dark whitespace-nowrap">قطاع ${r.sec}</td>
-          <td class="px-3 sm:px-4 py-3 min-w-[220px]">${chips}</td>
-          <td class="px-3 sm:px-4 py-3 font-bold text-gray-800">${fmtN(r.exp)}</td>
-          <td class="px-3 sm:px-4 py-3 font-bold text-[#14532D]">${fmtN(r.act)}</td>
-          <td class="px-3 sm:px-4 py-3">${doneBar(pd)}</td>
-          <td class="px-3 sm:px-4 py-3 font-semibold text-red-600">${fmtN(rem)}</td>
-          <td class="px-3 sm:px-4 py-3">${remBar(pr)}</td>
-          <td class="px-3 sm:px-4 py-3 text-center">${statusBadge(r.exp, r.act)}</td>
-        </tr>`;
-      }).join('') + (() => {
-        const rem = Math.max(0, tExp - tAct);
-        const pd = tExp > 0 ? (tAct / tExp) * 100 : 0;
-        const pr = tExp > 0 ? (rem / tExp) * 100 : 0;
-        return `<tr class="bg-brand-mint font-extrabold">
-          <td class="px-3 sm:px-4 py-3" colspan="3">الإجمالي</td>
-          <td class="px-3 sm:px-4 py-3">${fmtN(tExp)}</td>
-          <td class="px-3 sm:px-4 py-3 text-[#14532D]">${fmtN(tAct)}</td>
-          <td class="px-3 sm:px-4 py-3">${doneBar(pd)}</td>
-          <td class="px-3 sm:px-4 py-3 text-red-600">${fmtN(rem)}</td>
-          <td class="px-3 sm:px-4 py-3">${remBar(pr)}</td>
-          <td class="px-3 sm:px-4 py-3"></td>
-        </tr>`;
-      })();
+        return { index, sec: r.sec, exp: r.exp, act: r.act, rem, pd, pr, statusRank, chipsHtml };
+      });
+      renderSectorSummaryRows();
     }
+
+    let dashTableSort = { key: 'index', dir: 'asc' };
+    let dashTableRows = [];
+
+    function renderDashTableRows() {
+      const tbody = document.getElementById('dashTableBody');
+      if (!tbody) return;
+      const { key, dir } = dashTableSort;
+      const mul = dir === 'desc' ? -1 : 1;
+      const rows = dashTableRows.slice().sort((a, b) => {
+        if (key === 'index') return a.index - b.index;
+        const va = a[key], vb = b[key];
+        if (typeof va === 'number' && typeof vb === 'number') {
+          return (va - vb) * mul || (a.index - b.index);
+        }
+        return String(va).localeCompare(String(vb), 'ar') * mul || (a.index - b.index);
+      });
+
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="10" class="px-4 py-10 text-center text-gray-500 font-bold">لا توجد عمليات مسجلة حالياً — بمجرد تسجيل أي عملية أو خطة ستظهر هنا تلقائياً</td></tr>';
+      } else {
+        tbody.innerHTML = rows.map((r, idx) => {
+          const trClass = idx % 2 === 1 ? 'bg-brand-mint/35 hover:bg-brand-mint/70 transition' : 'bg-white hover:bg-brand-mint/35 transition';
+          return `
+            <tr class="${trClass}">
+              <td class="px-3 sm:px-4 py-3 font-bold text-gray-500">${idx + 1}</td>
+              <td class="px-3 sm:px-4 py-3"><span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-brand-dark">${r.dept}</span></td>
+              <td class="px-3 sm:px-4 py-3 font-bold text-brand-dark">${r.opNameHtml}</td>
+              <td class="px-3 sm:px-4 py-3 font-bold text-gray-800">${r.target.toLocaleString('en-US')}</td>
+              <td class="px-3 sm:px-4 py-3 font-bold text-[#14532D]">${r.achieved.toLocaleString('en-US')}</td>
+              <td class="px-3 sm:px-4 py-3">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-brand-dark w-12">${r.pctDone.toFixed(1)}%</span>
+                  <div class="w-16 h-2 bg-gray-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-[#14532D] rounded-full" style="width: ${Math.min(100, Math.max(0, r.pctDone))}%"></div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-3 sm:px-4 py-3 font-semibold text-red-600">${r.remaining.toLocaleString('en-US')}</td>
+              <td class="px-3 sm:px-4 py-3">${remBar(r.pctRem)}</td>
+              <td class="px-3 sm:px-4 py-3 text-xs text-gray-600 ${r.tipHtmlAttr ? 'cursor-help' : ''}"${r.tipHtmlAttr}>${r.wksLabel}</td>
+              <td class="px-3 sm:px-4 py-3 text-center">${r.badge}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      document.querySelectorAll('#dashTableHeadRow th[data-sort]').forEach(th => {
+        const active = th.getAttribute('data-sort') === key;
+        th.setAttribute('aria-sort', active ? (dir === 'asc' ? 'ascending' : 'descending') : 'none');
+        const arrow = th.querySelector('.sort-arrow');
+        if (arrow) {
+          arrow.textContent = active ? (dir === 'asc' ? '▲' : '▼') : '↕';
+          arrow.classList.toggle('opacity-90', active);
+          arrow.classList.toggle('opacity-40', !active);
+        }
+      });
+    }
+
+    document.getElementById('dashTableHeadRow')?.addEventListener('click', (e) => {
+      const th = e.target.closest('th[data-sort]');
+      if (!th) return;
+      const key = th.getAttribute('data-sort');
+      if (dashTableSort.key === key) {
+        dashTableSort.dir = dashTableSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        dashTableSort = { key, dir: 'asc' };
+      }
+      renderDashTableRows();
+    });
 
     function renderDashboard() {
       const { dept, sector, opId, weekId } = getFilters();
@@ -2298,8 +2447,7 @@
       let totalAchieved = 0;
       const allWorkedWeeksSet = new Set();
 
-      const tbody = document.getElementById('dashTableBody');
-      tbody.innerHTML = '';
+      dashTableRows = [];
 
       const opLabels = [];
       const opTargets = [];
@@ -2313,9 +2461,8 @@
       const shownDashOps = activeOnly;
       if (activeOnly.length === 0) {
         document.getElementById('dashTableSubtitle').textContent = 'لا توجد عمليات مسجلة بعد — ابدأ التسجيل من تبويب «السجل الأسبوعي الكامل» لتظهر العمليات هنا تلقائياً';
-        tbody.innerHTML = '<tr><td colspan="10" class="px-4 py-10 text-center text-gray-500 font-bold">لا توجد عمليات مسجلة حالياً — بمجرد تسجيل أي عملية أو خطة ستظهر هنا تلقائياً.</td></tr>';
       } else {
-        document.getElementById('dashTableSubtitle').textContent = `يعرض ${activeOnly.length} عملية مسجلة (مرّر للأسفل لعرض الكل)`;
+        document.getElementById('dashTableSubtitle').textContent = `يعرض ${activeOnly.length} عملية مسجلة — اضغط على عنوان العمود للترتيب (مرّر للأسفل لعرض الكل)`;
       }
       shownDashOps.forEach((op, idx) => {
         const secTgt = filteredSectors.reduce((acc, s) => acc + getTargetFor(s, op.id), 0);
@@ -2366,29 +2513,24 @@
         const tipTitle = `<div class="font-extrabold text-white border-b border-white/15 pb-1 mb-1">${op.name}</div>`;
         const tipHtmlAttr = tipLines.length ? ` data-wk-tip="${encodeURIComponent(tipTitle + tipLines.join(''))}"` : '';
 
-        const tr = document.createElement('tr');
-        tr.className = idx % 2 === 1 ? 'bg-brand-mint/35 hover:bg-brand-mint/70 transition' : 'bg-white hover:bg-brand-mint/35 transition';
-        tr.innerHTML = `
-          <td class="px-3 sm:px-4 py-3 font-bold text-gray-500">${idx + 1}</td>
-          <td class="px-3 sm:px-4 py-3"><span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-brand-dark">${op.dept}</span></td>
-          <td class="px-3 sm:px-4 py-3 font-bold text-brand-dark">${op.name}${op.unit ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 mr-1">${op.unit}</span>` : ""}</td>
-          <td class="px-3 sm:px-4 py-3 font-bold text-gray-800">${target.toLocaleString('en-US')}</td>
-          <td class="px-3 sm:px-4 py-3 font-bold text-[#14532D]">${achieved.toLocaleString('en-US')}</td>
-          <td class="px-3 sm:px-4 py-3">
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-brand-dark w-12">${pctDone.toFixed(1)}%</span>
-              <div class="w-16 h-2 bg-gray-100 rounded-full overflow-hidden">
-                <div class="h-full bg-[#14532D] rounded-full" style="width: ${Math.min(100, Math.max(0, pctDone))}%"></div>
-              </div>
-            </div>
-          </td>
-          <td class="px-3 sm:px-4 py-3 font-semibold text-red-600">${remaining.toLocaleString('en-US')}</td>
-          <td class="px-3 sm:px-4 py-3">${remBar(pctRem)}</td>
-          <td class="px-3 sm:px-4 py-3 text-xs text-gray-600 ${tipHtmlAttr ? 'cursor-help' : ''}"${tipHtmlAttr}>${wksLabel}</td>
-          <td class="px-3 sm:px-4 py-3 text-center">${badge}</td>
-        `;
-        tbody.appendChild(tr);
+        const statusRank = (target > 0 && pctDone >= 100) ? 3 : (achieved > 0 ? 2 : 1);
+        dashTableRows.push({
+          index: idx,
+          dept: op.dept,
+          opName: op.name,
+          opNameHtml: `${op.name}${op.unit ? ` <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 mr-1">${op.unit}</span>` : ""}`,
+          target,
+          achieved,
+          pctDone,
+          remaining,
+          pctRem,
+          statusRank,
+          wksLabel,
+          tipHtmlAttr,
+          badge,
+        });
       });
+      renderDashTableRows();
 
       const overallPct = totalTarget > 0 ? (totalAchieved / totalTarget) * 100 : 0;
       const totalRem = totalRemSum;
@@ -2821,43 +2963,11 @@
       try { return renderDashboardAll.apply(this, arguments); } finally { state.logs = all; }
     };
     ['rangeFrom', 'rangeTo'].forEach(id => document.getElementById(id)?.addEventListener('change', () => renderDashboard()));
-    // Summary tables: lowest completion first + per-column filters
-    const tableResets = ['dashTableBody', 'sectorSummaryBody'].map(id => {
-      const body = document.getElementById(id), table = body?.closest('table');
-      if (!table) return () => { };
-      const heads = [...table.tHead.rows[0].cells].map(c => c.textContent.trim());
-      const pctCol = heads.findIndex(h => h.includes('نسبة الإنجاز'));
-      const bar = table.tHead.insertRow();
-      bar.className = 'bg-white';
-      const inputs = heads.map((h, i) => {
-        const th = document.createElement('th'); th.className = 'px-1 py-1'; bar.appendChild(th);
-        if (h === '#') return null;
-        const el = document.createElement('input');
-        el.placeholder = 'فلترة…'; el.setAttribute('aria-label', 'فلترة ' + h);
-        el.className = 'w-full min-w-[60px] text-[11px] font-normal text-gray-800 border border-emerald-200 rounded-lg px-2 py-1';
-        el.addEventListener('input', () => apply()); th.appendChild(el); return el;
-      });
-      const obs = new MutationObserver(() => apply());
-      function apply() {
-        obs.disconnect();
-        const rows = [...body.rows].filter(r => r.cells.length === heads.length);
-        const totals = [...body.rows].filter(r => r.cells.length !== heads.length && r.textContent.includes('الإجمالي'));
-        const pct = r => parseFloat(r.cells[pctCol]?.textContent) || 0;
-        rows.sort((x, y) => pct(x) - pct(y));
-        const active = inputs.some(el => el && el.value.trim());
-        let n = 0;
-        rows.forEach(r => {
-          const show = inputs.every((el, i) => !el || !el.value.trim() || r.cells[i].textContent.replace(/,/g, '').includes(el.value.trim().replace(/,/g, '')));
-          r.style.display = show ? '' : 'none';
-          if (show) r.cells[0].textContent = ++n;
-          body.appendChild(r);
-        });
-        totals.forEach(r => { r.style.display = active ? 'none' : ''; body.appendChild(r); });
-        obs.observe(body, { childList: true });
-      }
-      apply();
-      return () => { inputs.forEach(el => { if (el) el.value = ''; }); apply(); };
-    });
+    // Both summary tables use sortable column headers instead of injected filter rows
+    const tableResets = [
+      () => { dashTableSort = { key: 'index', dir: 'asc' }; renderDashTableRows(); },
+      () => { sectorTableSort = { key: 'index', dir: 'asc' }; renderSectorSummaryRows(); },
+    ];
     // Reset Filters ONLY (does not delete saved data!)
     function resetAllFilters() {
       ['rangeFrom', 'rangeTo'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
