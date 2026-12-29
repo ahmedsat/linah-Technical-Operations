@@ -1713,32 +1713,77 @@
 
     // ── Active Filters Helpers ──
 
-    function planActualCell(opId, plannedWks, workedWks, target, achieved) {
+    function planActualCell(opId, sectors, target, achieved) {
       const fp = state.farmPlans[opId] || {};
-      const wk = ids => ids.map(id => WEEK_MAP[id]).filter(Boolean).sort((a, b) => a.idx - b.idx);
-      const pw = wk(plannedWks), ww = wk(workedWks);
-      const pFrom = fp.fromDate || pw[0]?.from, pTo = fp.toDate || pw[pw.length - 1]?.to;
-      const logs = state.logs.filter(l => l.opId === opId && Number(l.actual) > 0 && workedWks.includes(l.weekId));
-      const aFrom = logs.map(l => l.fromDate || WEEK_MAP[l.weekId].from).sort()[0];
-      const aTo = logs.map(l => l.toDate || l.fromDate || ww[ww.length - 1]?.to).sort().pop();
+      // The full-season 2026-11-01 -> 2027-10-31 range is the default placeholder, not a specific schedule
+      const isDefaultSeasonWindow = fp.fromDate === '2026-11-01' && fp.toDate === '2027-10-31';
+      const pwObjs = getPlannedWeeksFor(sectors, opId).map(id => WEEK_MAP[id]).filter(Boolean).sort((a, b) => a.idx - b.idx);
+
+      let pFrom = '', pTo = '', hasPlanWindow = false;
+      if (!isDefaultSeasonWindow && (fp.fromDate || fp.toDate)) {
+        pFrom = fmtDateOnly(fp.fromDate) || pwObjs[0]?.from || '';
+        pTo = fmtDateOnly(fp.toDate) || pwObjs[pwObjs.length - 1]?.to || pFrom;
+        hasPlanWindow = !!(pFrom && pTo);
+      } else if (pwObjs.length) {
+        pFrom = pwObjs[0].from;
+        pTo = pwObjs[pwObjs.length - 1].to;
+        hasPlanWindow = true;
+      }
+
+      // Count only actual logs from the sectors currently in scope
+      const secSet = new Set(sectors || []);
+      const logs = state.logs
+        .filter(l => l.opId === opId && Number(l.actual) > 0 && secSet.has(l.sector))
+        .map(l => {
+          const w = WEEK_MAP[l.weekId];
+          const from = fmtDateOnly(l.fromDate) || w?.from || '';
+          const to = fmtDateOnly(l.toDate) || fmtDateOnly(l.fromDate) || w?.to || from;
+          return { from, to, actual: Number(l.actual) || 0 };
+        })
+        .filter(x => x.from);
+
+      const aFrom = logs.length ? logs.map(x => x.from).sort()[0] : '';
+      const aTo = logs.length ? logs.map(x => x.to || x.from).sort().pop() : '';
+
+      // Completion date = when cumulative actual first reached target (ignores later extra logs)
+      const done = target > 0 && achieved >= target;
+      let doneDate = aTo;
+      if (done) {
+        let cum = 0;
+        const chrono = logs.slice().sort((a, b) => (a.to || a.from).localeCompare(b.to || b.from) || a.from.localeCompare(b.from));
+        for (const entry of chrono) {
+          cum += entry.actual;
+          if (cum >= target) { doneDate = entry.to || entry.from; break; }
+        }
+      }
+
       const n = new Date(), today = new Date(n - n.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
       const row = (t, a, b, c) => a ? `<div class="text-[11px] font-bold ${c} whitespace-nowrap">${t}: من <span dir="ltr">${a}</span> إلى <span dir="ltr">${b || a}</span></div>` : '';
       const box = (c, t) => `<div class="mt-1 text-[11px] font-bold px-2 py-1 rounded-lg border ${c}">${t}</div>`;
       const green = 'bg-green-50 text-green-800 border-green-200', blue = 'bg-blue-50 text-blue-800 border-blue-200',
         orange = 'bg-orange-50 text-orange-800 border-orange-200', pink = 'bg-pink-50 text-rose-700 border-pink-300', gray = 'bg-gray-50 text-gray-600 border-gray-200';
-      const out = [row('مخطط', pFrom, pTo, 'text-amber-800'), row('فعلي', aFrom, aTo, 'text-[#14532D]')];
-      const done = target > 0 && achieved >= target;
-      if (!pFrom || !pTo) return out.filter(Boolean);
+
+      const out = [hasPlanWindow ? row('مخطط', pFrom, pTo, 'text-amber-800') : '<div class="text-[11px] font-bold text-gray-500">مخطط: بدون موعد محدد</div>'];
+      if (aFrom) out.push(row('فعلي', aFrom, aTo, 'text-[#14532D]'));
+      else if (!hasPlanWindow) out.push('<div class="text-[11px] font-bold text-gray-500">فعلي: لم يُسجّل بعد</div>');
+
+      if (!hasPlanWindow) return { parts: out.filter(Boolean), pFrom, pTo, aFrom, aTo, hasPlanWindow };
+
       if (aFrom) {
         const d = dayDiff(pFrom, aFrom);
-        out.push(d < 0 ? box(blue, `بدأت قبل الموعد بـ ${-d} يوم`) : d <= 6 ? box(green, 'بدأت في الموعد') : box(orange, `بدأت متأخرة ${d} يوم`));
-        if (done) out.push(aTo > pTo ? box(pink, `اكتملت بعد الموعد بـ ${dayDiff(pTo, aTo)} يوم`) : box(green, 'اكتملت في الموعد'));
+        out.push(d < 0 ? box(pink, `بدأت قبل الموعد بـ ${-d} يوم`) : (d <= 6 && aFrom <= pTo) ? box(green, 'بدأت في الموعد') : box(pink, `بدأت متأخرة ${d} يوم`));
+        if (done) out.push(doneDate > pTo ? box(pink, `اكتملت بعد الموعد بـ ${dayDiff(pTo, doneDate)} يوم`) : box(green, 'اكتملت في الموعد'));
+        else if (aTo > pTo) out.push(box(pink, `بعد الموعد المخطط بـ ${dayDiff(pTo, aTo)} يوم (لم تكتمل)`));
         else if (today > pTo) out.push(box(pink, `مستمرة بعد الموعد المخطط بـ ${dayDiff(pTo, today)} يوم`));
-        else out.push(box(blue, 'جارية ضمن المدة المخططة'));
+        else if (today < pFrom) out.push(box(green, 'قيد التنفيذ قبل بداية الموعد المخطط'));
+        else out.push(box(green, 'جارية ضمن المدة المخططة'));
       } else if (today > pTo) out.push(box(pink, 'فات موعدها ولم تبدأ'));
       else if (today < pFrom) out.push(box(gray, 'لم يحن موعدها'));
-      else out.push(box(orange, dayDiff(pFrom, today) <= 6 ? 'حان موعد البدء' : 'متأخرة عن البدء'));
-      return out.filter(Boolean);
+      else {
+        const lateBy = dayDiff(pFrom, today);
+        out.push(lateBy <= 6 ? box(green, 'حان موعد البدء') : box(pink, `متأخرة عن البدء بـ ${lateBy} يوم`));
+      }
+      return { parts: out.filter(Boolean), pFrom, pTo, aFrom, aTo, hasPlanWindow };
     }
     function getFilters() {
       return {
@@ -2492,23 +2537,16 @@
           badge = '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-lime-100 text-lime-800">جاري التنفيذ</span>';
         }
 
-        const plannedWks = getPlanWindowWeeks(op.id);
-        const workedInScope = workedWks;
-        const partsWks = planActualCell(op.id, plannedWks, workedInScope, target, achieved);
-        const wksLabel = partsWks.length ? partsWks.join('') : '—';
+        const planCell = planActualCell(op.id, filteredSectors, target, achieved);
+        const wksLabel = planCell.parts.length ? planCell.parts.join('') : '—';
 
-        // Build hover tooltip details (start & end dates for planned & actual)
+        // Hover tooltip uses the exact same planned/actual dates shown in the cell
         const tipLines = [];
-        const fpObj = state.farmPlans[op.id];
-        if (fpObj && fpObj.fromDate && fpObj.toDate) {
-          tipLines.push(`<div class="font-extrabold text-amber-300">المخطط:</div><div>من <span dir="ltr">${fmtDateOnly(fpObj.fromDate)}</span> إلى <span dir="ltr">${fmtDateOnly(fpObj.toDate)}</span></div>`);
-        } else if (plannedWks.length) {
-          const pwObjs = plannedWks.map(id => WEEK_MAP[id]).filter(Boolean).sort((a, b) => a.idx - b.idx);
-          if (pwObjs.length) tipLines.push(`<div class="font-extrabold text-amber-300">المخطط:</div><div>من <span dir="ltr">${pwObjs[0].from}</span> إلى <span dir="ltr">${pwObjs[pwObjs.length - 1].to}</span></div>`);
+        if (planCell.hasPlanWindow && planCell.pFrom) {
+          tipLines.push(`<div class="font-extrabold text-amber-300">المخطط:</div><div>من <span dir="ltr">${planCell.pFrom}</span> إلى <span dir="ltr">${planCell.pTo || planCell.pFrom}</span></div>`);
         }
-        if (workedInScope.length) {
-          const wwObjs = workedInScope.map(id => WEEK_MAP[id]).filter(Boolean).sort((a, b) => a.idx - b.idx);
-          if (wwObjs.length) tipLines.push(`<div class="font-extrabold text-lime-300 mt-1">الفعلي:</div><div>من <span dir="ltr">${wwObjs[0].from}</span> إلى <span dir="ltr">${wwObjs[wwObjs.length - 1].to}</span></div>`);
+        if (planCell.aFrom) {
+          tipLines.push(`<div class="font-extrabold text-lime-300 mt-1">الفعلي:</div><div>من <span dir="ltr">${planCell.aFrom}</span> إلى <span dir="ltr">${planCell.aTo || planCell.aFrom}</span></div>`);
         }
         const tipTitle = `<div class="font-extrabold text-white border-b border-white/15 pb-1 mb-1">${op.name}</div>`;
         const tipHtmlAttr = tipLines.length ? ` data-wk-tip="${encodeURIComponent(tipTitle + tipLines.join(''))}"` : '';
