@@ -1770,18 +1770,20 @@
       if (!hasPlanWindow) return { parts: out.filter(Boolean), pFrom, pTo, aFrom, aTo, hasPlanWindow };
 
       if (aFrom) {
+        // Day-exact start comparison (no week-based grace days)
         const d = dayDiff(pFrom, aFrom);
-        out.push(d < 0 ? box(pink, `بدأت قبل الموعد بـ ${-d} يوم`) : (d <= 6 && aFrom <= pTo) ? box(green, 'بدأت في الموعد') : box(pink, `بدأت متأخرة ${d} يوم`));
+        out.push(d < 0 ? box(pink, `بدأت قبل الموعد بـ ${-d} يوم`) : d === 0 ? box(green, 'بدأت في الموعد') : box(pink, `بدأت متأخرة ${d} يوم`));
+
+        // Day-exact end comparison (based on actual work dates, not week bounds)
         if (done) out.push(doneDate > pTo ? box(pink, `اكتملت بعد الموعد بـ ${dayDiff(pTo, doneDate)} يوم`) : box(green, 'اكتملت في الموعد'));
         else if (aTo > pTo) out.push(box(pink, `بعد الموعد المخطط بـ ${dayDiff(pTo, aTo)} يوم (لم تكتمل)`));
         else if (today > pTo) out.push(box(pink, `مستمرة بعد الموعد المخطط بـ ${dayDiff(pTo, today)} يوم`));
-        else if (today < pFrom) out.push(box(green, 'قيد التنفيذ قبل بداية الموعد المخطط'));
         else out.push(box(green, 'جارية ضمن المدة المخططة'));
       } else if (today > pTo) out.push(box(pink, 'فات موعدها ولم تبدأ'));
       else if (today < pFrom) out.push(box(gray, 'لم يحن موعدها'));
       else {
         const lateBy = dayDiff(pFrom, today);
-        out.push(lateBy <= 6 ? box(green, 'حان موعد البدء') : box(pink, `متأخرة عن البدء بـ ${lateBy} يوم`));
+        out.push(lateBy === 0 ? box(green, 'حان موعد البدء') : box(pink, `متأخرة عن البدء بـ ${lateBy} يوم`));
       }
       return { parts: out.filter(Boolean), pFrom, pTo, aFrom, aTo, hasPlanWindow };
     }
@@ -3004,11 +3006,29 @@
         if (!minD || d < minD) minD = d;
         if (!maxD || d > maxD) maxD = d;
       };
+      // 1) Actual execution dates from logs
       state.logs.forEach(l => {
         const w = WEEK_MAP[l.weekId];
         const f = fmtDateOnly(l.fromDate) || w?.from || '';
         const t = fmtDateOnly(l.toDate) || fmtDateOnly(l.fromDate) || w?.to || f;
         add(f); add(t);
+      });
+      // 2) Farm plan dates (skip the default full-season placeholder pair)
+      Object.values(state.farmPlans || {}).forEach(fp => {
+        if (!fp || typeof fp !== 'object') return;
+        const f = fmtDateOnly(fp.fromDate), t = fmtDateOnly(fp.toDate);
+        if (f === '2026-11-01' && t === '2027-10-31') return;
+        add(f); add(t);
+      });
+      // 3) Sector planned weeks
+      Object.values(state.plannedWeeks || {}).forEach(pm => {
+        if (!pm || typeof pm !== 'object') return;
+        Object.values(pm).forEach(val => {
+          (Array.isArray(val) ? val : [val]).forEach(wid => {
+            const w = WEEK_MAP[wid];
+            if (w) { add(w.from); add(w.to); }
+          });
+        });
       });
       if (!minD || !maxD) return { minD: WEEKS[0].from, maxD: WEEKS[WEEKS.length - 1].to };
       return { minD, maxD };
