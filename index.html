@@ -3006,11 +3006,29 @@
         if (!minD || d < minD) minD = d;
         if (!maxD || d > maxD) maxD = d;
       };
+      // 1) Actual execution dates from logs
       state.logs.forEach(l => {
         const w = WEEK_MAP[l.weekId];
         const f = fmtDateOnly(l.fromDate) || w?.from || '';
         const t = fmtDateOnly(l.toDate) || fmtDateOnly(l.fromDate) || w?.to || f;
         add(f); add(t);
+      });
+      // 2) Farm plan dates (skip the default full-season placeholder pair)
+      Object.values(state.farmPlans || {}).forEach(fp => {
+        if (!fp || typeof fp !== 'object') return;
+        const f = fmtDateOnly(fp.fromDate), t = fmtDateOnly(fp.toDate);
+        if (f === '2026-11-01' && t === '2027-10-31') return;
+        add(f); add(t);
+      });
+      // 3) Sector planned weeks
+      Object.values(state.plannedWeeks || {}).forEach(pm => {
+        if (!pm || typeof pm !== 'object') return;
+        Object.values(pm).forEach(val => {
+          (Array.isArray(val) ? val : [val]).forEach(wid => {
+            const w = WEEK_MAP[wid];
+            if (w) { add(w.from); add(w.to); }
+          });
+        });
       });
       if (!minD || !maxD) return { minD: WEEKS[0].from, maxD: WEEKS[WEEKS.length - 1].to };
       return { minD, maxD };
