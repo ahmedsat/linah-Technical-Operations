@@ -2991,16 +2991,66 @@
     });
 
 
-    // Date range filter for the dashboard
+    // Date range filter for the dashboard (defaults to earliest/latest data dates and blocks out-of-range selection)
     ['monthFilter', 'weekFilter', 'monthDayFilterBar'].forEach(id => document.getElementById(id)?.style.setProperty('display', 'none', 'important'));
-    document.getElementById('monthFilter')?.insertAdjacentHTML('afterend', '<div class="flex items-center gap-1 text-xs font-bold text-brand-dark">من <input type="date" id="rangeFrom" class="border border-emerald-200 rounded-xl px-2 py-2"> إلى <input type="date" id="rangeTo" class="border border-emerald-200 rounded-xl px-2 py-2"></div>');
+    document.getElementById('monthFilter')?.insertAdjacentHTML('afterend', '<div class="flex items-center gap-1 text-xs font-bold text-brand-dark">من <input type="date" id="rangeFrom" dir="ltr" class="border border-emerald-200 rounded-xl px-2 py-2"> إلى <input type="date" id="rangeTo" dir="ltr" class="border border-emerald-200 rounded-xl px-2 py-2"></div>');
+    let rangeFilterTouched = false;
+
+    function getRangeBounds() {
+      let minD = '', maxD = '';
+      const add = (d) => {
+        d = fmtDateOnly(d);
+        if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+        if (!minD || d < minD) minD = d;
+        if (!maxD || d > maxD) maxD = d;
+      };
+      state.logs.forEach(l => {
+        const w = WEEK_MAP[l.weekId];
+        const f = fmtDateOnly(l.fromDate) || w?.from || '';
+        const t = fmtDateOnly(l.toDate) || fmtDateOnly(l.fromDate) || w?.to || f;
+        add(f); add(t);
+      });
+      if (!minD || !maxD) return { minD: WEEKS[0].from, maxD: WEEKS[WEEKS.length - 1].to };
+      return { minD, maxD };
+    }
+
+    function syncRangeInputs(changedId) {
+      const { minD, maxD } = getRangeBounds();
+      const fromEl = document.getElementById('rangeFrom'), toEl = document.getElementById('rangeTo');
+      if (!fromEl || !toEl) return;
+      fromEl.min = minD; fromEl.max = maxD;
+      toEl.min = minD; toEl.max = maxD;
+      const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
+      if (!rangeFilterTouched) {
+        fromEl.value = minD;
+        toEl.value = maxD;
+      } else {
+        if (!fromEl.value) fromEl.value = minD;
+        if (!toEl.value) toEl.value = maxD;
+        fromEl.value = clamp(fmtDateOnly(fromEl.value) || minD, minD, maxD);
+        toEl.value = clamp(fmtDateOnly(toEl.value) || maxD, minD, maxD);
+        if (fromEl.value > toEl.value) {
+          if (changedId === 'rangeFrom') toEl.value = fromEl.value;
+          else fromEl.value = toEl.value;
+        }
+      }
+      // Restrict native calendar popups so out-of-range and crossed dates cannot be picked
+      fromEl.max = toEl.value < maxD ? toEl.value : maxD;
+      toEl.min = fromEl.value > minD ? fromEl.value : minD;
+    }
+
     const renderDashboardAll = renderDashboard;
     renderDashboard = function () {
+      syncRangeInputs();
       const all = state.logs, a = document.getElementById('rangeFrom')?.value, b = document.getElementById('rangeTo')?.value;
-      if (a || b) state.logs = all.filter(l => { const w = WEEK_MAP[l.weekId]; const f = l.fromDate || w?.from, t = l.toDate || f; return (!a || t >= a) && (!b || f <= b); });
+      if (a || b) state.logs = all.filter(l => { const w = WEEK_MAP[l.weekId]; const f = fmtDateOnly(l.fromDate) || w?.from || '', t = fmtDateOnly(l.toDate) || fmtDateOnly(l.fromDate) || w?.to || f; return (!a || (t || f) >= a) && (!b || !f || f <= b); });
       try { return renderDashboardAll.apply(this, arguments); } finally { state.logs = all; }
     };
-    ['rangeFrom', 'rangeTo'].forEach(id => document.getElementById(id)?.addEventListener('change', () => renderDashboard()));
+    ['rangeFrom', 'rangeTo'].forEach(id => document.getElementById(id)?.addEventListener('change', () => {
+      rangeFilterTouched = true;
+      syncRangeInputs(id);
+      renderDashboard();
+    }));
     // Both summary tables use sortable column headers instead of injected filter rows
     const tableResets = [
       () => { dashTableSort = { key: 'index', dir: 'asc' }; renderDashTableRows(); },
@@ -3008,6 +3058,7 @@
     ];
     // Reset Filters ONLY (does not delete saved data!)
     function resetAllFilters() {
+      rangeFilterTouched = false;
       ['rangeFrom', 'rangeTo'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
       tableResets.forEach(f => f());
       document.getElementById('deptFilter').value = 'ALL';
