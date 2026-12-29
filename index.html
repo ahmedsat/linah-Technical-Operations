@@ -334,23 +334,20 @@
 
       <!-- Chart Row 2: Sectors Chart -->
       <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-100 shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-sm sm:text-base font-extrabold text-brand-dark">القطاعات: إجمالي المتوقع ونسب الإنجاز %</h2>
-            <p class="text-[11px] text-gray-500">النسبة = المنجز ÷ مستهدف القطاع من العمليات المسجّلة له — مرّر على
-              العمود لمعرفة التفاصيل</p>
-          </div>
-          <div class="flex items-center gap-3 text-xs font-extrabold text-brand-dark flex-wrap">
-            <span class="inline-flex items-center gap-1.5"><span
-                class="w-3.5 h-3.5 rounded bg-brand-green inline-block"></span>إجمالي المتوقع</span>
-            <span class="inline-flex items-center gap-1.5"><span
-                class="w-4 h-1 rounded bg-brand-lime inline-block"></span>نسبة الإنجاز %</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h2 class="text-sm sm:text-base font-extrabold text-brand-dark">المتوقع مقابل المنجز لكل قطاع</h2>
+          <div class="flex items-center gap-3 text-[11px] font-bold flex-wrap">
+            <span class="inline-flex items-center gap-1 font-extrabold text-brand-dark"><span
+                class="w-3 h-3 rounded bg-[#1A4168] inline-block"></span>المتوقع</span>
+            <span class="inline-flex items-center gap-1 font-extrabold text-brand-dark"><span
+                class="w-3 h-3 rounded bg-[#14532D] inline-block"></span>المنجز</span>
+            <span class="px-2 py-0.5 rounded-full bg-brand-mint text-brand-dark">مرّر بالماوس ↔</span>
             <span id="sectorsCountBadge"
               class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-lime-100 text-brand-dark">15 قطاعاً</span>
           </div>
         </div>
         <div id="sectorsChartScroll" class="chart-scroll pb-2">
-          <div id="sectorsChartInner" class="relative h-72 min-w-full">
+          <div id="sectorsChartInner" class="relative h-80 min-w-full">
             <canvas id="sectorsChart"></canvas>
           </div>
         </div>
@@ -2594,44 +2591,28 @@
         }
       });
 
-      // 3. Sectors Chart (Total Expected & Completion % per sector — respects sector filter!)
+      // 3. Sectors Chart (Expected vs Achieved grouped bars per sector — same style as Operations Chart)
       const chartSectors = filteredSectors;
       const secLabels = chartSectors.map(s => `قطاع ${s}`);
       const secStats = chartSectors.map(s => getSectorStats(s, filteredOps, null));
       const secExpectedData = secStats.map(x => x.exp);
+      const secAchievedData = secStats.map(x => x.act);
       const secPctData = secStats.map(x => x.exp > 0 ? Number(((x.act / x.exp) * 100).toFixed(1)) : 0);
       const secDetails = secStats.map(x => x.items.map(it => `${it.op.name}: ${fmtN(it.actual)} / ${fmtN(it.target)}`));
       const secBadge = document.getElementById('sectorsCountBadge');
       if (secBadge) secBadge.textContent = chartSectors.length === 1 ? `قطاع ${chartSectors[0]}` : `${chartSectors.length} قطاعاً`;
 
       const secInner = document.getElementById('sectorsChartInner');
-      secInner.style.width = `${Math.max(100, chartSectors.length * 72)}px`;
+      secInner.style.width = `${Math.max(100, chartSectors.length * 138)}px`;
       const secCtx = document.getElementById('sectorsChart').getContext('2d');
       if (sectorsChartInst) sectorsChartInst.destroy();
       sectorsChartInst = new Chart(secCtx, {
+        type: 'bar',
         data: {
           labels: secLabels,
           datasets: [
-            {
-              type: 'bar',
-              label: 'إجمالي المتوقع',
-              data: secExpectedData,
-              backgroundColor: 'rgba(26, 65, 104, 0.85)',
-              borderRadius: 6,
-              yAxisID: 'y',
-              maxBarThickness: 32,
-            },
-            {
-              type: 'line',
-              label: 'نسبة الإنجاز %',
-              data: secPctData,
-              borderColor: '#14532D',
-              backgroundColor: '#14532D',
-              borderWidth: 3,
-              pointRadius: 5,
-              tension: 0.25,
-              yAxisID: 'y1',
-            }
+            { label: 'المتوقع', data: secExpectedData, backgroundColor: '#1A4168', borderRadius: 6, maxBarThickness: 48, barPercentage: 0.9, categoryPercentage: 0.78 },
+            { label: 'المنجز', data: secAchievedData, backgroundColor: '#14532D', borderRadius: 6, maxBarThickness: 48, barPercentage: 0.9, categoryPercentage: 0.78 },
           ]
         },
         options: {
@@ -2647,12 +2628,32 @@
             renderDashboard();
             renderLogsAndMatrix();
           },
-          layout: { padding: { top: 34, left: 6, right: 6 } },
-          plugins: { legend: { display: false }, tooltip: { callbacks: { afterBody: (items) => { const i = items[0] ? items[0].dataIndex : -1; return i >= 0 && secDetails[i].length ? ['', 'العمليات المسجّلة للقطاع:', ...secDetails[i]] : ['لا توجد عمليات مسجّلة']; } } } },
+          layout: { padding: { top: 30, bottom: 4, left: 6, right: 6 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                afterBody: (items) => {
+                  const i = items[0] ? items[0].dataIndex : -1;
+                  if (i < 0) return [];
+                  const lines = [`نسبة الإنجاز: ${secPctData[i]}%`];
+                  if (secDetails[i].length) lines.push('', 'العمليات المسجّلة للقطاع:', ...secDetails[i]);
+                  else lines.push('لا توجد عمليات مسجّلة');
+                  return lines;
+                }
+              }
+            }
+          },
           scales: {
-            x: { ticks: { font: { family: 'Cairo', size: 11, weight: 'bold' } } },
-            y: { beginAtZero: true, position: 'right', title: { display: true, text: 'المتوقع', font: { family: 'Cairo', weight: 'bold' } } },
-            y1: { beginAtZero: true, max: Math.max(115, Math.ceil(Math.max(...secPctData, 0) / 5) * 5 + 15), ticks: { callback: (v) => v <= 100 ? v + '%' : '' }, position: 'left', grid: { drawOnChartArea: false }, title: { display: true, text: 'الإنجاز %', font: { family: 'Cairo', weight: 'bold' } } }
+            x: {
+              ticks: {
+                autoSkip: false,
+                maxRotation: 0,
+                minRotation: 0,
+                font: { family: 'Cairo', size: 11, weight: 'bold' }
+              }
+            },
+            y: { beginAtZero: true, grace: '15%' }
           }
         }
       });
